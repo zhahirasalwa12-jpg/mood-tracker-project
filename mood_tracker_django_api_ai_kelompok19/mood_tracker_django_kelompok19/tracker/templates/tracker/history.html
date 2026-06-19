@@ -1,0 +1,42 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Riwayat Mood{% endblock %}
+{% block page_title %}History{% endblock %}
+{% block content %}
+<section class="card soft-card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">Riwayat Catatan Mood</h2>
+            <a class="btn btn-primary rounded-pill" href="{% url 'log' %}"><i class="bi bi-plus-lg"></i> Tambah mood</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Mood</th>
+                        <th>Catatan</th>
+                        <th class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in entries %}
+                        <tr>
+                            <td class="fw-semibold">{{ entry.date|date:'d M Y' }}</td>
+                            <td><span class="badge rounded-pill" style="background: {{ entry.mood.color }}; color: #2b2350;">{{ entry.mood.emoji }} {{ entry.mood.name }}</span></td>
+                            <td>{{ entry.note|default:'-' }}</td>
+                            <td class="text-end">
+                                <form method="post" action="{% url 'delete_entry' entry.pk %}" onsubmit="return confirm('Hapus catatan ini?')">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger rounded-pill" type="submit"><i class="bi bi-trash"></i> Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">Belum ada catatan mood.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

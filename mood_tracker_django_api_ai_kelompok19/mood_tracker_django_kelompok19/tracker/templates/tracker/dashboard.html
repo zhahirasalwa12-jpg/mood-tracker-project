@@ -1,0 +1,60 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="stat-card rounded-4 p-4 shadow-sm"><span class="small text-muted">Mood Aktif</span><div class="display-6 fw-bold">{{ total_moods }}</div></div></div>
+    <div class="col-md-3"><div class="stat-card rounded-4 p-4 shadow-sm"><span class="small text-muted">Catatan Mood</span><div class="display-6 fw-bold">{{ total_entries }}</div></div></div>
+    <div class="col-md-3"><div class="stat-card rounded-4 p-4 shadow-sm"><span class="small text-muted">Rekomendasi Musik</span><div class="display-6 fw-bold">{{ total_songs }}</div></div></div>
+    <div class="col-md-3"><div class="stat-card rounded-4 p-4 shadow-sm"><span class="small text-muted">Riwayat AI</span><div class="display-6 fw-bold">{{ total_ai }}</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="card soft-card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Ringkasan Mood</h2>
+                {% for mood in mood_counts %}
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <span>{{ mood.emoji }} {{ mood.name }}</span>
+                        <strong>{{ mood.total_entries }}</strong>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">Belum ada data mood.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="card soft-card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Menu Admin</h2>
+                <div class="d-grid gap-2">
+                    <a class="btn btn-outline-primary rounded-pill" href="/admin/tracker/mood/"><i class="bi bi-emoji-smile"></i> Kelola Mood</a>
+                    <a class="btn btn-outline-primary rounded-pill" href="/admin/tracker/song/"><i class="bi bi-music-note-beamed"></i> Kelola Musik</a>
+                    <a class="btn btn-outline-primary rounded-pill" href="/admin/tracker/moodentry/"><i class="bi bi-journal-text"></i> Kelola Catatan Mood</a>
+                    <a class="btn btn-outline-primary rounded-pill" href="/admin/tracker/aiinsight/"><i class="bi bi-stars"></i> Kelola Riwayat AI</a>
+                    <a class="btn btn-primary rounded-pill" href="/admin/"><i class="bi bi-tools"></i> Buka Admin Django Lengkap</a>
+                </div>
+                <p class="small text-muted mt-3 mb-0">Halaman ini hanya bisa dibuka oleh akun staff/superuser.</p>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="card soft-card border-0 shadow-sm mt-4">
+    <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-3">Catatan Mood Terbaru</h2>
+        <div class="list-group list-group-flush">
+            {% for entry in recent_entries %}
+                <div class="list-group-item px-0 d-flex justify-content-between">
+                    <span>{{ entry.date|date:'d M Y' }} - {{ entry.mood.emoji }} {{ entry.mood.name }}</span>
+                    <small class="text-muted">{{ entry.note|default:'Tanpa catatan' }}</small>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">Belum ada catatan.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

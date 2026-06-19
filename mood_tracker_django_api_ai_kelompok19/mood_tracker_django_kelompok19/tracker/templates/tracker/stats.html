@@ -1,0 +1,81 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Statistik Mood{% endblock %}
+{% block page_title %}Stats{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card rounded-4 p-4 shadow-sm">
+            <span class="text-muted small">Total Entries</span>
+            <div class="display-6 fw-bold">{{ total_entries }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card rounded-4 p-4 shadow-sm">
+            <span class="text-muted small">Most Frequent</span>
+            <div class="display-6 fw-bold">{% if top_mood %}{{ top_mood.emoji }} {{ top_mood.name }}{% else %}-{% endif %}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card rounded-4 p-4 shadow-sm">
+            <span class="text-muted small">Streak</span>
+            <div class="display-6 fw-bold">{{ streak }} hari</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="card soft-card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Mood Distribution</h2>
+                <div class="bar-chart">
+                    {% for item in bars %}
+                        <div class="bar-item">
+                            <div class="bar-track">
+                                <div class="bar-fill" style="height: {{ item.percent }}%; background: {{ item.mood.color }};"></div>
+                            </div>
+                            <div class="small fw-semibold mt-2">{{ item.mood.emoji }}</div>
+                            <div class="small text-muted">{{ item.count }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="card soft-card border-0 shadow-sm h-100">
+            <div class="card-body p-4 text-center">
+                <h2 class="h5 fw-bold mb-3">Mood Breakdown</h2>
+                <div class="donut mx-auto" style="background: {{ donut_gradient }};"></div>
+                <div class="legend mt-4 text-start">
+                    {% for item in bars %}
+                        {% if item.count %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span><span class="legend-dot" style="background: {{ item.mood.color }}"></span> {{ item.mood.name }}</span>
+                            <strong>{{ item.share }}%</strong>
+                        </div>
+                        {% endif %}
+                    {% empty %}
+                        <p class="text-muted">Belum ada data.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="card soft-card border-0 shadow-sm mt-4">
+    <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-3">Last 7 Days Activity</h2>
+        <div class="activity-chart">
+            {% for day in last_7_days %}
+                <div class="activity-item">
+                    <div class="activity-bar" style="height: {{ day.height }}%;"></div>
+                    <small class="fw-semibold">{{ day.label }}</small>
+                    <small class="text-muted">{{ day.date }}</small>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

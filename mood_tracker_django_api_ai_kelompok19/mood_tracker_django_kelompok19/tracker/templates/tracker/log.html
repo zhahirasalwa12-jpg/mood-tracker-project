@@ -1,0 +1,84 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Log Mood{% endblock %}
+{% block page_title %}How are you feeling today?{% endblock %}
+{% block content %}
+<div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+        <section class="card soft-card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1">Pilih mood kamu</h2>
+                        <p class="text-muted mb-0">Klik satu kartu mood, isi catatan jika perlu, lalu simpan.</p>
+                    </div>
+                    {% if today_entry %}
+                        <span class="badge rounded-pill text-bg-light border px-3 py-2">Hari ini: {{ today_entry.mood.emoji }} {{ today_entry.mood.name }}</span>
+                    {% endif %}
+                </div>
+
+                <form method="post" action="{% url 'save_mood' %}" id="moodForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="mood_slug" id="moodInput" value="{% if today_entry %}{{ today_entry.mood.slug }}{% endif %}">
+                    <div class="row g-3 mood-grid mb-4">
+                        {% for mood in moods %}
+                            <div class="col-6 col-md-3">
+                                <button type="button" class="mood-card w-100 {% if today_entry and today_entry.mood.slug == mood.slug %}selected{% endif %}" data-mood="{{ mood.slug }}" style="--mood-color: {{ mood.color }};">
+                                    <span class="mood-emoji">{{ mood.emoji }}</span>
+                                    <span class="fw-bold d-block">{{ mood.name }}</span>
+                                    <small>{{ mood.short_description }}</small>
+                                </button>
+                            </div>
+                        {% empty %}
+                            <p class="text-muted">Data mood belum ada. Jalankan <code>python manage.py seed_data</code> terlebih dahulu.</p>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="entryDate">Tanggal</label>
+                            <input type="date" class="form-control rounded-4" id="entryDate" name="entry_date" value="{{ today|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold" for="note">Catatan singkat</label>
+                            <textarea class="form-control rounded-4" id="note" name="note" rows="3" placeholder="Contoh: Hari ini cukup melelahkan karena banyak tugas.">{% if today_entry %}{{ today_entry.note }}{% endif %}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <button class="btn btn-primary rounded-pill px-4" type="submit">
+                            <i class="bi bi-save"></i> Simpan & lihat musik
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <section class="card soft-card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold">Riwayat terbaru</h2>
+                <div class="list-group list-group-flush">
+                    {% for entry in recent_entries %}
+                        <div class="list-group-item px-0 d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="fw-semibold">{{ entry.mood.emoji }} {{ entry.mood.name }}</div>
+                                <small class="text-muted">{{ entry.date|date:'d M Y' }}</small>
+                            </div>
+                            <span class="dot" style="background: {{ entry.mood.color }}"></span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted mb-0">Belum ada riwayat mood.</p>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'history' %}" class="btn btn-outline-primary rounded-pill w-100 mt-3">Lihat semua riwayat</a>
+            </div>
+        </section>
+
+        <section class="info-card rounded-4 p-4">
+            <h3 class="h6 fw-bold"><i class="bi bi-lightbulb"></i> Tips kecil</h3>
+            <p class="mb-0">Mood tracker bukan alat diagnosis. Aplikasi ini hanya membantu mencatat suasana hati agar pengguna lebih sadar terhadap pola hariannya.</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

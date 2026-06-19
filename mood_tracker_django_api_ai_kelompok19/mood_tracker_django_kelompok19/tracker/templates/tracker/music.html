@@ -1,0 +1,52 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Mood Music{% endblock %}
+{% block page_title %}Mood Music{% endblock %}
+{% block content %}
+<section class="card soft-card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="text-center mb-4">
+            {% if selected_mood %}
+                <div class="big-emoji mb-2">{{ selected_mood.emoji }}</div>
+                <h2 class="h4 fw-bold">Rekomendasi untuk mood {{ selected_mood.name }}</h2>
+                <p class="text-muted mb-0">{{ selected_mood.advice }}</p>
+            {% else %}
+                <h2 class="h4 fw-bold">Discover music that matches your mood</h2>
+                <p class="text-muted mb-0">Pilih filter mood untuk melihat rekomendasi yang sesuai.</p>
+            {% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+            <a class="btn btn-sm rounded-pill {% if selected_slug == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'music' %}">All</a>
+            {% for mood in moods %}
+                <a class="btn btn-sm rounded-pill {% if selected_slug == mood.slug %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'music' %}?mood={{ mood.slug }}">{{ mood.emoji }} {{ mood.name }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="row g-3">
+            {% for song in songs %}
+                <div class="col-md-6">
+                    <article class="music-card rounded-4 p-3 h-100">
+                        <div class="d-flex gap-3 align-items-center">
+                            <div class="play-icon" style="--mood-color: {% if song.mood %}{{ song.mood.color }}{% else %}#9b5de5{% endif %};">
+                                <i class="bi bi-play-fill"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h3 class="h6 fw-bold mb-1">{{ song.title }}</h3>
+                                <p class="small text-muted mb-1">{{ song.artist }} {% if song.duration %}• {{ song.duration }}{% endif %}</p>
+                                {% if song.note %}<p class="small mb-0">{{ song.note }}</p>{% endif %}
+                            </div>
+                            {% if song.url %}
+                                <a class="btn btn-light border rounded-circle" href="{{ song.url }}" target="_blank" rel="noopener" aria-label="Buka lagu"><i class="bi bi-box-arrow-up-right"></i></a>
+                            {% endif %}
+                        </div>
+                    </article>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-light border rounded-4 text-center">Belum ada rekomendasi musik untuk mood ini. Tambahkan lagu dari halaman Admin.</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

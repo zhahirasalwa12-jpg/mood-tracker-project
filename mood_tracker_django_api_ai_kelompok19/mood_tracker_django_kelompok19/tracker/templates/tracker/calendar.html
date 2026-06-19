@@ -1,0 +1,38 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Calendar Mood{% endblock %}
+{% block page_title %}Calendar{% endblock %}
+{% block content %}
+<section class="card soft-card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <a class="btn btn-light rounded-pill border" href="{% url 'calendar' %}?year={{ prev_year }}&month={{ prev_month }}"><i class="bi bi-chevron-left"></i></a>
+            <h2 class="h4 fw-bold mb-0">{{ month_name }} {{ year }}</h2>
+            <a class="btn btn-light rounded-pill border" href="{% url 'calendar' %}?year={{ next_year }}&month={{ next_month }}"><i class="bi bi-chevron-right"></i></a>
+        </div>
+        <div class="calendar-head mb-2">
+            {% for day in day_names %}<div>{{ day }}</div>{% endfor %}
+        </div>
+        <div class="calendar-grid">
+            {% for week in weeks %}
+                {% for cell in week %}
+                    {% if cell %}
+                        <div class="calendar-cell {% if cell.is_today %}today{% endif %}" {% if cell.entry %}style="--mood-color: {{ cell.entry.mood.color }};"{% endif %}>
+                            <span class="day-number">{{ cell.day }}</span>
+                            {% if cell.entry %}
+                                <div class="calendar-mood">
+                                    <span>{{ cell.entry.mood.emoji }}</span>
+                                    <small>{{ cell.entry.mood.name }}</small>
+                                </div>
+                            {% else %}
+                                <small class="text-muted">Belum diisi</small>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="calendar-cell empty"></div>
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
